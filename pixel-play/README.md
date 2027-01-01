@@ -1,7 +1,7 @@
 # PixelPlay
 
-An overseas static web project with 100 wallpaper sets, 24 original sticker pack files,
-Star Catch and Memory Match games, and a USD 20.00/month membership checkout entry.
+An overseas static web project with 100 wallpaper sets and 100 sticker packs,
+including 400 transparent PNG stickers. The annual membership costs USD 20.00.
 
 ## Local preview
 
@@ -14,6 +14,9 @@ new content. Keep payment terms and upstream attribution current.
 
 ## Membership
 
-The checkout displays a fixed USD 20.00 monthly price. Downloads are gated in the
-client; after payment, the payer can unlock the current browser membership session.
-The Payoneer payment receipt remains the payment record.
+The checkout displays a fixed USD 20.00 annual price. The membership unlocks all
+wallpaper and sticker downloads for 365 days. No login is required.
+
+After Payoneer payment, the download page checks the order against the Payoneer
+callback. The Payoneer receipt remains the payment record. Verified membership
+revenue is recorded in ops/revenue.json.
