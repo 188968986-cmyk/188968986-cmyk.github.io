@@ -1,6 +1,6 @@
 import json,urllib.request,datetime,os
 BASE='https://188968986-cmyk.github.io/'
-PATHS=['','pixel-play/','pixel-play/wallpapers.html','pixel-play/stickers.html','pixel-play/member.html','pixel-play/wallpapers/thumbs/001.jpg','pixel-play/wallpapers/desktop/001-dynamic.svg','pixel-play/downloads/pixelplay-wallpapers.zip','pixel-play/downloads/pixelplay-stickers.zip']
+PATHS=['','pixel-play/','pixel-play/wallpapers.html','pixel-play/stickers.html','pixel-play/purchase.html','pixel-play/download.html','pixel-play/assets/previews/wallpaper-001.jpg','pixel-play/assets/downloads/wallpaper-001.zip','pixel-play/assets/stickers/1F600.png','pixel-play/assets/downloads/stickers-001.zip']
 report={'checked_at':datetime.datetime.utcnow().isoformat()+'Z','results':[]}
 for path in PATHS:
  try:
