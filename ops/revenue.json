@@ -1,0 +1,14 @@
+{
+  "currency": "USD",
+  "advertising": {
+    "status": "not yet enabled",
+    "provider_share_percent": 0,
+    "reinvestment_percent": 100
+  },
+  "membership": {
+    "price": 20.0,
+    "billing_interval": "month",
+    "provider": "Payoneer"
+  },
+  "notes": "Revenue and reinvestment are recorded here as the project grows."
+}

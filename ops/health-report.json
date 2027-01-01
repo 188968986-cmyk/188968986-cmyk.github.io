@@ -1,0 +1,51 @@
+{
+  "checked_at": "2026-12-31T10:19:39.749075Z",
+  "results": [
+    {
+      "path": "",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "pixel-play/",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "pixel-play/wallpapers.html",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "pixel-play/stickers.html",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "pixel-play/member.html",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "pixel-play/wallpapers/thumbs/001.jpg",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "pixel-play/wallpapers/desktop/001-dynamic.svg",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "pixel-play/downloads/pixelplay-wallpapers.zip",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "pixel-play/downloads/pixelplay-stickers.zip",
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "ok": true
+}

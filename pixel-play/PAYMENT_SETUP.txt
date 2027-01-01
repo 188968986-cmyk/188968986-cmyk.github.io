@@ -1,0 +1,15 @@
+PixelPlay Payoneer payment-link setup
+
+Public callback URL:
+https://webhook.site/ec577e48-a764-4cec-96db-707fa304464f
+
+Wallpaper payment link:
+Fixed amount: USD 0.66
+Success/return URL: https://188968986-cmyk.github.io/pixel-play/download.html
+
+Sticker payment link:
+Fixed amount: USD 2.99
+Success/return URL: https://188968986-cmyk.github.io/pixel-play/download.html
+
+The storefront adds order, type, id and status=paid to the return URL.
+The webhook token is a free Webhook.site token and expires on 2027-01-07.
