@@ -1,15 +1,17 @@
 PixelPlay Payoneer payment-link setup
 
+Annual membership:
+Fixed amount: USD 20.00
+Billing period: 365 days
+Success/return URL: https://188968986-cmyk.github.io/pixel-play/download.html?order=ORDER_ID
+
 Public callback URL:
 https://webhook.site/ec577e48-a764-4cec-96db-707fa304464f
 
-Wallpaper payment link:
-Fixed amount: USD 0.66
-Success/return URL: https://188968986-cmyk.github.io/pixel-play/download.html
+The storefront adds the order ID to both the Payoneer link and return URL.
+The download page unlocks only after a callback containing that order ID and a
+paid or completed status is found. The current webhook token is a free
+Webhook.site token and expires on 2027-01-07.
 
-Sticker payment link:
-Fixed amount: USD 2.99
-Success/return URL: https://188968986-cmyk.github.io/pixel-play/download.html
-
-The storefront adds order, type, id and status=paid to the return URL.
-The webhook token is a free Webhook.site token and expires on 2027-01-07.
+Configure the same fixed amount and callback URL in the Payoneer payment-link
+dashboard before accepting production payments.
