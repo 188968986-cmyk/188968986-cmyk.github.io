@@ -7,8 +7,14 @@
   },
   "membership": {
     "price": 20.0,
-    "billing_interval": "month",
+    "billing_interval": "year",
+    "duration_days": 365,
     "provider": "Payoneer"
+  },
+  "orders": {
+    "verified_paid_count": 0,
+    "recognized_revenue_usd": 0.0,
+    "last_verified_at": null
   },
   "notes": "Revenue and reinvestment are recorded here as the project grows."
 }
