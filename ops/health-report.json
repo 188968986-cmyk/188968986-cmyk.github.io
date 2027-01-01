@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-31T10:19:39.749075Z",
+  "checked_at": "2027-01-01T12:23:17.162883Z",
   "results": [
     {
       "path": "",
@@ -22,27 +22,32 @@
       "ok": true
     },
     {
-      "path": "pixel-play/member.html",
+      "path": "pixel-play/purchase.html",
       "status": 200,
       "ok": true
     },
     {
-      "path": "pixel-play/wallpapers/thumbs/001.jpg",
+      "path": "pixel-play/download.html",
       "status": 200,
       "ok": true
     },
     {
-      "path": "pixel-play/wallpapers/desktop/001-dynamic.svg",
+      "path": "pixel-play/assets/previews/wallpaper-001.jpg",
       "status": 200,
       "ok": true
     },
     {
-      "path": "pixel-play/downloads/pixelplay-wallpapers.zip",
+      "path": "pixel-play/assets/downloads/wallpaper-001.zip",
       "status": 200,
       "ok": true
     },
     {
-      "path": "pixel-play/downloads/pixelplay-stickers.zip",
+      "path": "pixel-play/assets/stickers/1F600.png",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "pixel-play/assets/downloads/stickers-001.zip",
       "status": 200,
       "ok": true
     }
