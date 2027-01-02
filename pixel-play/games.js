@@ -51,7 +51,7 @@
   var PROFILE_KEY = 'pixelProfile';
   var LEADERBOARD_KEY = 'pixelLeaderboard';
 var GLOBAL_LB_ENDPOINT = 'https://webhook.site/ec577e48-a764-4cec-96db-707fa304464f';
-  var GLOBAL_LB_READ_URL = 'https://webhook.site/token/ec577e48-a764-4cec-96db-707fa304464f/requests?per_page=100&sorting=latest';
+  // permanent leaderboard data lives in the repo at pixel-play/data/lb-<game>.json
   var GLOBAL_LB_CACHE_KEY = 'pixelGlobalLbCache';
   var lbScope = 'local';
   var AVATAR_PRESETS = ['🦊', '🐼', '🦁', '🐸', '🦉', '🐙', '🦄', '🐳'];
@@ -106,44 +106,17 @@ function getGlobalCache() {
       fetch(GLOBAL_LB_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: body }).catch(function () {});
     } catch (e) { /* ignore network errors */ }
   }
-function fetchGlobalLeaderboard(cb) {
-    var proxies = [
-      'https://api.allorigins.win/get?url=',
-      'https://api.codetabs.com/v1/proxy?quest='
-    ];
-    function parsePayload(wrapper) {
-      var text = wrapper && wrapper.contents !== undefined ? wrapper.contents : JSON.stringify(wrapper);
-      return JSON.parse(text);
-    }
-    function tryProxy(i) {
-      if (i >= proxies.length) { cb(getGlobalCache()); return; }
-      fetch(proxies[i] + encodeURIComponent(GLOBAL_LB_READ_URL))
-        .then(function (r) { if (!r.ok) throw new Error('proxy status ' + r.status); return r.json(); })
-        .then(function (wrapper) {
-          var data = parsePayload(wrapper);
-          var requests = data.data || [];
-          var out = {};
-          for (var k = 0; k < requests.length; k++) {
-            var content = requests[k].content || '';
-            try {
-              var e = JSON.parse(content);
-              if (e && e.type === 'score' && e.game && e.name && GAMES_META[e.game]) {
-                if (e.name === 'TestBot' || e.name === 'CorsCheck' || e.name === 'VerificationBot') continue;
-                (out[e.game] = out[e.game] || []).push(e);
-              }
-            } catch (err) { /* skip non-score payloads such as payment webhooks */ }
-          }
-          Object.keys(out).forEach(function (game) {
-            var meta = GAMES_META[game] || {};
-            out[game].sort(function (a, b) { return meta.lowerIsBetter ? a.score - b.score : b.score - a.score; });
-            out[game] = out[game].slice(0, 10);
-          });
-          localStorage.setItem(GLOBAL_LB_CACHE_KEY, JSON.stringify(out));
-          cb(out);
-        })
-        .catch(function () { tryProxy(i + 1); });
-    }
-    tryProxy(0);
+  function fetchGlobalLeaderboard(game, cb) {
+    var url = 'https://raw.githubusercontent.com/188968986-cmyk/188968986-cmyk.github.io/main/pixel-play/data/lb-' + game + '.json';
+    fetch(url)
+      .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+      .then(function (list) {
+        var cache = getGlobalCache();
+        cache[game] = list;
+        localStorage.setItem(GLOBAL_LB_CACHE_KEY, JSON.stringify(cache));
+        cb(list);
+      })
+      .catch(function () { cb(getGlobalCache()[game] || []); });
   }
   function escapeHtml(s) {
     var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -218,9 +191,9 @@ var meta = GAMES_META[lbCurrent];
       if (cached.length) { listEl.innerHTML = lbRowsHtml(cached, meta); }
       else {
         listEl.innerHTML = '<div class="lb-empty">Loading global scores...</div>';
-        fetchGlobalLeaderboard(function (all) {
+        fetchGlobalLeaderboard(game, function (fresh) {
           if (lbScope !== 'global' || lbCurrent !== game) return;
-          var fresh = all[game] || [];
+
           listEl.innerHTML = fresh.length ? lbRowsHtml(fresh, meta) : '<div class="lb-empty">No global scores yet for ' + meta.label + '. Play as a member to claim the top spot.</div>';
         });
       }
