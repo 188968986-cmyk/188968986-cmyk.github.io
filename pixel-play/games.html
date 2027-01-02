@@ -6,16 +6,23 @@
 <title>Arcade Games · PixelPlay</title>
 <link rel="stylesheet" href="styles.css">
 <style>
-  .arcade-hero{padding:56px 0 36px;text-align:center;position:relative}
-  .arcade-hero .eyebrow{justify-content:center}
-  .arcade-hero h1{font-size:clamp(40px,6vw,72px);line-height:1.02;letter-spacing:-3px;margin:14px 0 10px}
+  .member-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(160deg,#1a2040,#141830);border:1px solid #ffffff14;border-radius:20px;padding:16px 20px;margin-top:8px}
+  .member-id{display:flex;align-items:center;gap:14px}
+  .avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,#8b5cf6,#22d3ee);overflow:hidden;flex:none}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .member-id .name{font-weight:900;font-size:17px}
+  .member-id .sub{color:var(--muted);font-size:12.5px}
+  .member-actions{display:flex;gap:10px;align-items:center}
+  .member-actions .button{padding:9px 15px;border-radius:12px;font-size:13px}
+  .status-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:800}
+  .status-pill.on{background:#34d39918;color:#34d399}
+  .status-pill.off{background:#fbbf2418;color:#fbbf24}
+  .arcade-hero{padding:44px 0 26px;text-align:center}
+  .arcade-hero h1{font-size:clamp(36px,5.5vw,64px);line-height:1.03;letter-spacing:-2.5px;margin:12px 0 10px}
   .arcade-hero h1 .glow{background:linear-gradient(90deg,#8b5cf6,#22d3ee,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .arcade-hero p{color:var(--muted);font-size:18px;max-width:620px;margin:0 auto}
-  .arcade-stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:26px}
-  .arcade-stats .pill{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#171c33;border:1px solid #ffffff14;font-weight:800;font-size:14px}
-  .arcade-stats .pill span{color:var(--cyan)}
-  .arcade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;margin-top:34px}
-  .arcade-card{position:relative;background:linear-gradient(160deg,#1a2040 0%,#141830 100%);border:1px solid #ffffff14;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+  .arcade-hero p{color:var(--muted);font-size:17px;max-width:600px;margin:0 auto}
+  .arcade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;margin-top:30px}
+  .arcade-card{position:relative;background:linear-gradient(160deg,#1a2040,#141830);border:1px solid #ffffff14;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
   .arcade-card::before{content:"";position:absolute;inset:0;background:radial-gradient(600px circle at var(--mx,50%) var(--my,0%),#8b5cf622,transparent 40%);pointer-events:none;opacity:0;transition:opacity .3s ease}
   .arcade-card:hover{transform:translateY(-4px);border-color:#8b5cf655;box-shadow:0 18px 40px -18px #8b5cf666}
   .arcade-card:hover::before{opacity:1}
@@ -30,6 +37,9 @@
   .arcade-card .bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .arcade-card .score{font-weight:900;color:var(--cyan);font-size:14px;background:#22d3ee14;padding:6px 12px;border-radius:999px}
   .arcade-card .bar .button{padding:8px 14px;border-radius:12px;font-size:13px}
+  .lock-overlay{position:absolute;inset:0;background:#0b0f22e6;backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;border-radius:24px;z-index:2}
+  .lock-overlay .lock-icon{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#22d3ee);display:flex;align-items:center;justify-content:center;font-size:28px}
+  .lock-overlay p{color:var(--muted);font-size:13.5px;margin:0;max-width:260px}
   .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .memory-card{aspect-ratio:1/1;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;user-select:none;border:1px solid #ffffff14;color:transparent;transition:transform .2s ease,background .3s ease}
   .memory-card.up{background:#20263e;color:inherit;transform:scale(1.03)}
@@ -39,23 +49,53 @@
   .tile-2048.pop{transform:scale(1.12)}
   .touch-controls{display:flex;gap:8px}
   .touch-controls .button{flex:1;padding:9px 0;border-radius:12px;font-size:15px}
-  @media(max-width:650px){.arcade-grid{grid-template-columns:1fr}.arcade-hero{padding:38px 0 24px}}
+  .leaderboard{margin-top:44px}
+  .lb-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+  .lb-tabs .button{padding:8px 14px;border-radius:12px;font-size:13px}
+  .lb-tabs .button.active{background:linear-gradient(135deg,#8b5cf6,#22d3ee)}
+  .lb-list{display:flex;flex-direction:column;gap:8px}
+  .lb-row{display:flex;align-items:center;gap:14px;background:#171c33;border:1px solid #ffffff10;border-radius:14px;padding:10px 14px}
+  .lb-row .rank{width:30px;font-weight:900;color:var(--cyan);font-size:16px;flex:none}
+  .lb-row .avatar{width:38px;height:38px;font-size:19px}
+  .lb-row .who{flex:1;min-width:0}
+  .lb-row .who .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb-row .who .dt{color:var(--muted);font-size:11.5px}
+  .lb-row .pts{font-weight:900;color:var(--text);font-size:15px}
+  .lb-empty{color:var(--muted);font-size:14px;padding:20px;text-align:center;background:#171c33;border:1px dashed #ffffff18;border-radius:14px}
+  .modal{position:fixed;inset:0;background:#05060fcc;display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal[hidden]{display:none}
+  .modal-box{background:#141830;border:1px solid #ffffff18;border-radius:22px;padding:26px;max-width:420px;width:100%}
+  .modal-box h3{margin:0 0 18px;font-size:22px}
+  .modal-box label{display:block;color:var(--muted);font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px}
+  .modal-box input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #ffffff18;background:#0b0f22;color:var(--text);font-size:15px}
+  .avatar-opts{display:flex;gap:8px;flex-wrap:wrap}
+  .avatar-opt{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:#20263e;cursor:pointer;border:2px solid transparent}
+  .avatar-opt.sel{border-color:var(--cyan)}
+  .avatar-upload{margin-top:12px}
+  .modal-actions{display:flex;gap:10px;margin-top:24px}
+  .modal-actions .button{flex:1}
+  @media(max-width:650px){.arcade-grid{grid-template-columns:1fr}.member-bar{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body data-page="games">
 <header><a class="brand" href="index.html">Pixel<span>Play</span></a><nav><a href="wallpapers.html">Wallpapers</a><a href="stickers.html">Stickers</a><a href="games.html">Games</a><a href="purchase.html">Membership</a></nav></header>
 <main>
+  <div class="member-bar">
+    <div class="member-id">
+      <div class="avatar" id="profile-avatar">🦊</div>
+      <div><div class="name" id="profile-name">Player</div><div class="sub" id="profile-sub">Arcade profile</div></div>
+    </div>
+    <div class="member-actions">
+      <span class="status-pill off" id="member-pill">● Members only</span>
+      <button class="button secondary" id="edit-profile" type="button">Edit profile</button>
+    </div>
+  </div>
   <section class="arcade-hero">
     <div class="eyebrow">PixelPlay Arcade</div>
     <h1>Six tiny games,<br><span class="glow">endlessly replayable.</span></h1>
-    <p>Hand-crafted arcade favorites that run right in your browser. No installs, no sign-up, no membership needed.</p>
-    <div class="arcade-stats">
-      <div class="pill"><span>6</span> games</div>
-      <div class="pill"><span>Free</span> to play</div>
-      <div class="pill"><span>0</span> downloads</div>
-    </div>
+    <p>Members unlock every arcade game, climb the leaderboard, and show off a custom avatar.</p>
   </section>
-  <div class="arcade-grid">
+  <div class="arcade-grid" id="arcade-grid">
     <div class="arcade-card" data-game="memory">
       <div class="top"><div class="icon">🧠</div><div class="titles"><span class="tag">Casual</span><h3>Memory Match</h3></div></div>
       <p class="desc">Flip the cards and clear all 8 pairs. Chase your fewest-move record.</p>
@@ -96,7 +136,27 @@
       <div class="bar"><span id="tetris-status" class="score">Score 0</span><button id="tetris-restart" class="button secondary" type="button">Restart</button></div>
     </div>
   </div>
+  <section class="leaderboard">
+    <div class="section-head"><div><div class="eyebrow">Member rankings</div><h2>Leaderboard</h2></div></div>
+    <div class="lb-tabs" id="lb-tabs"></div>
+    <div class="lb-list" id="lb-list"></div>
+  </section>
 </main>
+<div class="modal" id="profile-modal" hidden>
+  <div class="modal-box">
+    <h3>Edit your profile</h3>
+    <label for="profile-name-input">Display name</label>
+    <input type="text" id="profile-name-input" maxlength="20" placeholder="Player">
+    <label>Pick an avatar</label>
+    <div class="avatar-opts" id="avatar-opts"></div>
+    <label>Or upload an image</label>
+    <input type="file" id="avatar-upload" class="avatar-upload" accept="image/*">
+    <div class="modal-actions">
+      <button class="button secondary" id="profile-cancel" type="button">Cancel</button>
+      <button class="button" id="profile-save" type="button">Save</button>
+    </div>
+  </div>
+</div>
 <div class="footer">PixelPlay · Original wallpapers and chat stickers · Secure payment by Payoneer</div>
 <script src="games.js"></script>
 </body>
