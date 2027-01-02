@@ -719,5 +719,4 @@
   document.getElementById('tetris-restart').addEventListener('click', tetrisInit);
   tetrisInit();
  })();
-})();
 
