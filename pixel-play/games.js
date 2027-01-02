@@ -106,30 +106,44 @@ function getGlobalCache() {
       fetch(GLOBAL_LB_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: body }).catch(function () {});
     } catch (e) { /* ignore network errors */ }
   }
-  function fetchGlobalLeaderboard(cb) {
-    var proxy = 'https://api.allorigins.win/get?url=' + encodeURIComponent(GLOBAL_LB_READ_URL);
-    fetch(proxy).then(function (r) { return r.json(); }).then(function (wrapper) {
-      var data = JSON.parse(wrapper.contents);
-      var requests = data.data || [];
-      var out = {};
-      for (var i = 0; i < requests.length; i++) {
-        var content = requests[i].content || '';
-        try {
-          var e = JSON.parse(content);
-          if (e && e.type === 'score' && e.game && e.name && GAMES_META[e.game]) {
-            if (e.name === 'TestBot' || e.name === 'CorsCheck') continue;
-            (out[e.game] = out[e.game] || []).push(e);
+function fetchGlobalLeaderboard(cb) {
+    var proxies = [
+      'https://api.allorigins.win/get?url=',
+      'https://api.codetabs.com/v1/proxy?quest='
+    ];
+    function parsePayload(wrapper) {
+      var text = wrapper && wrapper.contents !== undefined ? wrapper.contents : JSON.stringify(wrapper);
+      return JSON.parse(text);
+    }
+    function tryProxy(i) {
+      if (i >= proxies.length) { cb(getGlobalCache()); return; }
+      fetch(proxies[i] + encodeURIComponent(GLOBAL_LB_READ_URL))
+        .then(function (r) { if (!r.ok) throw new Error('proxy status ' + r.status); return r.json(); })
+        .then(function (wrapper) {
+          var data = parsePayload(wrapper);
+          var requests = data.data || [];
+          var out = {};
+          for (var k = 0; k < requests.length; k++) {
+            var content = requests[k].content || '';
+            try {
+              var e = JSON.parse(content);
+              if (e && e.type === 'score' && e.game && e.name && GAMES_META[e.game]) {
+                if (e.name === 'TestBot' || e.name === 'CorsCheck' || e.name === 'VerificationBot') continue;
+                (out[e.game] = out[e.game] || []).push(e);
+              }
+            } catch (err) { /* skip non-score payloads such as payment webhooks */ }
           }
-        } catch (err) { /* skip non-score payloads such as payment webhooks */ }
-      }
-      Object.keys(out).forEach(function (game) {
-        var meta = GAMES_META[game] || {};
-        out[game].sort(function (a, b) { return meta.lowerIsBetter ? a.score - b.score : b.score - a.score; });
-        out[game] = out[game].slice(0, 10);
-      });
-      localStorage.setItem(GLOBAL_LB_CACHE_KEY, JSON.stringify(out));
-      cb(out);
-    }).catch(function () { cb(getGlobalCache()); });
+          Object.keys(out).forEach(function (game) {
+            var meta = GAMES_META[game] || {};
+            out[game].sort(function (a, b) { return meta.lowerIsBetter ? a.score - b.score : b.score - a.score; });
+            out[game] = out[game].slice(0, 10);
+          });
+          localStorage.setItem(GLOBAL_LB_CACHE_KEY, JSON.stringify(out));
+          cb(out);
+        })
+        .catch(function () { tryProxy(i + 1); });
+    }
+    tryProxy(0);
   }
   function escapeHtml(s) {
     var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
