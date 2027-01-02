@@ -5,8 +5,8 @@
  function stickerCard(p,download){var previews=(p.items||[]).slice(0,4).map(function(i){return '<img src="'+esc(i.src)+'" alt="'+esc(i.name)+'" loading="eager">'}).join('');return '<article class="card sticker-card"><div>'+previews+'</div><div class="body"><h3>'+esc(p.name)+'</h3><div class="meta"><span class="badge">'+p.items.length+' stickers</span><span class="price">Member</span></div><div class="actions">'+(download?'<a class="button" href="assets/downloads/stickers-'+encodeURIComponent(p.id)+'.zip" download>Download pack</a>':'<a class="button" href="purchase.html?type=sticker&id='+encodeURIComponent(p.id)+'">Get membership</a>')+'</div></div></article>'}
  function findItem(type,id){var list=type==='sticker'?window.PIXEL_STICKER_PACKS:window.PIXEL_WALLPAPERS;return list.find(function(x){return String(x.id)===String(id)})}
  function initHome(){var w=document.getElementById('featured-wallpapers'),s=document.getElementById('featured-stickers');if(w)w.innerHTML=window.PIXEL_WALLPAPERS.slice(0,12).map(function(x){return wallpaperCard(x)}).join('');if(s)s.innerHTML=window.PIXEL_STICKER_PACKS.slice(0,6).map(function(x){return stickerCard(x)}).join('')}
- function initWallpapers(){var el=document.getElementById('all-wallpapers');if(el)el.innerHTML=window.PIXEL_WALLPAPERS.map(function(x){return wallpaperCard(x)}).join('')}
- function initStickers(){var el=document.getElementById('all-stickers');if(el)el.innerHTML=window.PIXEL_STICKER_PACKS.map(function(x){return stickerCard(x)}).join('')}
+ function initWallpapers(){var el=document.getElementById('all-wallpapers');var m=!!currentMember();if(el)el.innerHTML=window.PIXEL_WALLPAPERS.map(function(x){return wallpaperCard(x,m)}).join('')}
+ function initStickers(){var el=document.getElementById('all-stickers');var m=!!currentMember();if(el)el.innerHTML=window.PIXEL_STICKER_PACKS.map(function(x){return stickerCard(x,m)}).join('')}
  function currentMember(){try{var m=JSON.parse(localStorage.getItem('pixelMembership'));if(m&&m.expiresAt>Date.now())return m}catch(e){}return null}
  function paymentUrl(order) {
   var c = window.PIXEL_CONFIG;
@@ -55,4 +55,4 @@ document.addEventListener('click',function(event){
  });
 });
 setInterval(pixelPreviewRepair,1000);
-pixelPreviewRepair();
+pixelPreviewRepair();
