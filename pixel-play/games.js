@@ -47,6 +47,154 @@
     };
   }
 
+  // ---------- profile & membership ----------
+  var PROFILE_KEY = 'pixelProfile';
+  var LEADERBOARD_KEY = 'pixelLeaderboard';
+  var AVATAR_PRESETS = ['🦊', '🐼', '🦁', '🐸', '🦉', '🐙', '🦄', '🐳'];
+  var GAMES_META = {
+    memory: { label: 'Memory Match', lowerIsBetter: true, unit: 'moves' },
+    snake: { label: 'Snake', unit: 'pts' },
+    breakout: { label: 'Breakout', unit: 'pts' },
+    '2048': { label: '2048', unit: 'pts' },
+    flappy: { label: 'Flappy Bird', unit: 'pts' },
+    tetris: { label: 'Tetris', unit: 'pts' }
+  };
+
+  function getProfile() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PROFILE_KEY));
+      if (p && p.name) return p;
+    } catch (e) { /* fall through */ }
+    return { name: 'Player', avatar: AVATAR_PRESETS[0] };
+  }
+  function saveProfile(p) { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
+  function isMember() {
+    try {
+      var m = JSON.parse(localStorage.getItem('pixelMembership'));
+      return !!(m && m.expiresAt > Date.now());
+    } catch (e) { return false; }
+  }
+
+  function getLeaderboard() {
+    try { return JSON.parse(localStorage.getItem(LEADERBOARD_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function recordScore(game, score) {
+    if (score == null || score <= 0) return;
+    var lb = getLeaderboard();
+    var list = lb[game] || [];
+    var p = getProfile();
+    list.push({ name: p.name, avatar: p.avatar, score: score, date: Date.now() });
+    var meta = GAMES_META[game] || {};
+    list.sort(function (a, b) { return meta.lowerIsBetter ? a.score - b.score : b.score - a.score; });
+    lb[game] = list.slice(0, 10);
+    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(lb));
+    renderLeaderboard();
+  }
+
+  function renderAvatar(el, profile) {
+    if (profile.avatar && profile.avatar.indexOf('data:') === 0) {
+      el.innerHTML = '<img src="' + profile.avatar + '" alt="avatar">';
+    } else {
+      el.textContent = profile.avatar || '🦊';
+    }
+  }
+
+  function renderProfileBar() {
+    var p = getProfile();
+    renderAvatar(document.getElementById('profile-avatar'), p);
+    document.getElementById('profile-name').textContent = p.name;
+    var pill = document.getElementById('member-pill');
+    if (isMember()) {
+      pill.className = 'status-pill on';
+      pill.textContent = '● Member active';
+      document.getElementById('profile-sub').textContent = 'Unlocked all arcade games';
+    } else {
+      pill.className = 'status-pill off';
+      pill.textContent = '● Members only';
+      document.getElementById('profile-sub').textContent = 'Get a membership to play';
+    }
+  }
+
+  var lbCurrent = 'memory';
+  function renderLeaderboard() {
+    var tabs = document.getElementById('lb-tabs');
+    var listEl = document.getElementById('lb-list');
+    tabs.innerHTML = Object.keys(GAMES_META).map(function (game) {
+      return '<button class="button secondary' + (game === lbCurrent ? ' active' : '') + '" data-lb="' + game + '" type="button">' + GAMES_META[game].label + '</button>';
+    }).join('');
+    tabs.querySelectorAll('[data-lb]').forEach(function (btn) {
+      btn.addEventListener('click', function () { lbCurrent = btn.dataset.lb; renderLeaderboard(); });
+    });
+    var meta = GAMES_META[lbCurrent];
+    var entries = (getLeaderboard()[lbCurrent] || []);
+    if (!entries.length) {
+      listEl.innerHTML = '<div class="lb-empty">No scores yet for ' + meta.label + '. Play as a member to claim the top spot.</div>';
+      return;
+    }
+    listEl.innerHTML = entries.map(function (entry, index) {
+      var avatarHtml = entry.avatar && entry.avatar.indexOf('data:') === 0
+        ? '<img src="' + entry.avatar + '" alt="avatar">'
+        : (entry.avatar || '🦊');
+      var date = entry.date ? new Date(entry.date).toLocaleDateString() : '';
+      return '<div class="lb-row"><span class="rank">#' + (index + 1) + '</span>' +
+        '<span class="avatar">' + avatarHtml + '</span>' +
+        '<span class="who"><span class="nm">' + entry.name + '</span><span class="dt">' + date + '</span></span>' +
+        '<span class="pts">' + entry.score + ' ' + meta.unit + '</span></div>';
+    }).join('');
+  }
+
+  // profile modal
+  var modal = document.getElementById('profile-modal');
+  var nameInput = document.getElementById('profile-name-input');
+  var avatarOpts = document.getElementById('avatar-opts');
+  var selectedAvatar = AVATAR_PRESETS[0];
+
+  function openProfileModal() {
+    var p = getProfile();
+    nameInput.value = p.name;
+    selectedAvatar = p.avatar;
+    avatarOpts.innerHTML = AVATAR_PRESETS.map(function (emoji) {
+      return '<div class="avatar-opt' + (emoji === selectedAvatar ? ' sel' : '') + '" data-emoji="' + emoji + '">' + emoji + '</div>';
+    }).join('');
+    avatarOpts.querySelectorAll('[data-emoji]').forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        selectedAvatar = opt.dataset.emoji;
+        avatarOpts.querySelectorAll('.avatar-opt').forEach(function (o) { o.classList.remove('sel'); });
+        opt.classList.add('sel');
+      });
+    });
+    modal.hidden = false;
+  }
+  function closeProfileModal() { modal.hidden = true; }
+
+  document.getElementById('edit-profile').addEventListener('click', openProfileModal);
+  document.getElementById('profile-cancel').addEventListener('click', closeProfileModal);
+  document.getElementById('profile-save').addEventListener('click', function () {
+    var name = nameInput.value.trim() || 'Player';
+    var avatar = selectedAvatar;
+    var upload = document.getElementById('avatar-upload');
+    if (upload.files && upload.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        saveProfile({ name: name, avatar: e.target.result });
+        closeProfileModal(); renderProfileBar();
+      };
+      reader.readAsDataURL(upload.files[0]);
+    } else {
+      saveProfile({ name: name, avatar: avatar });
+      closeProfileModal(); renderProfileBar();
+    }
+  });
+
+  function applyLocks() {
+    document.querySelectorAll('.arcade-card').forEach(function (card) {
+      var overlay = document.createElement('div');
+      overlay.className = 'lock-overlay';
+      overlay.innerHTML = '<div class="lock-icon">🔒</div><p>This game is for PixelPlay members. Unlock all six games with one annual plan.</p><a class="button" href="purchase.html">Get membership</a>';
+      card.appendChild(overlay);
+    });
+  }
+
   // Track which game card the player last touched so keyboard controls
   // drive one game at a time.
   var gameOrder = ['memory', 'snake', 'breakout', '2048', 'flappy', 'tetris'];
@@ -104,6 +252,7 @@
         if (memoryMatched === MEMORY_EMOJIS.length * 2) {
           memoryStatus.textContent = 'Solved in ' + memoryMoves + ' moves!';
           beep(980, 0.2, 'sine');
+          recordScore('memory', memoryMoves);
         }
       } else {
         beep(300, 0.1, 'square');
@@ -115,7 +264,6 @@
   }
 
   document.getElementById('memory-restart').addEventListener('click', memoryInit);
-  memoryInit();
 
   // ---------- Snake ----------
   var SNAKE_CELLS = 16, SNAKE_PX = 20;
@@ -153,6 +301,7 @@
       clearInterval(snakeTimer);
       beep(180, 0.25, 'sawtooth');
       snakeStatus.textContent = 'Game over · Score ' + snakeScore;
+      recordScore('snake', snakeScore);
       return;
     }
     snakeBody.unshift(head);
@@ -170,19 +319,16 @@
   function snakeDraw() {
     snakeCtx.fillStyle = '#0b0f22';
     snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
-    // subtle grid
     snakeCtx.strokeStyle = '#ffffff08';
     for (var g = 1; g < SNAKE_CELLS; g++) {
       snakeCtx.beginPath(); snakeCtx.moveTo(g * SNAKE_PX, 0); snakeCtx.lineTo(g * SNAKE_PX, snakeCanvas.height); snakeCtx.stroke();
       snakeCtx.beginPath(); snakeCtx.moveTo(0, g * SNAKE_PX); snakeCtx.lineTo(snakeCanvas.width, g * SNAKE_PX); snakeCtx.stroke();
     }
-    // pulsing food
     var pulse = 1 + Math.sin(Date.now() / 150) * 0.15;
     snakeCtx.fillStyle = '#f472b6';
     snakeCtx.beginPath();
     snakeCtx.arc(snakeFood.x * SNAKE_PX + 10, snakeFood.y * SNAKE_PX + 10, (SNAKE_PX / 2 - 3) * pulse, 0, Math.PI * 2);
     snakeCtx.fill();
-    // snake body
     snakeBody.forEach(function (seg, index) {
       var t = index / Math.max(1, snakeBody.length - 1);
       snakeCtx.fillStyle = index === 0 ? '#22d3ee' : 'rgba(139,92,246,' + (1 - t * 0.6) + ')';
@@ -191,7 +337,6 @@
       snakeCtx.roundRect(seg.x * SNAKE_PX + pad, seg.y * SNAKE_PX + pad, SNAKE_PX - pad * 2, SNAKE_PX - pad * 2, 5);
       snakeCtx.fill();
     });
-    // head eyes
     var head = snakeBody[0];
     snakeCtx.fillStyle = '#0b0f22';
     snakeCtx.beginPath();
@@ -226,8 +371,6 @@
   });
 
   document.getElementById('snake-restart').addEventListener('click', snakeInit);
-  snakeInit();
-  (function snakeLoop() { snakeDraw(); requestAnimationFrame(snakeLoop); })();
 
   // ---------- Breakout ----------
   var BRICK_ROWS = 5, BRICK_COLS = 8;
@@ -303,6 +446,7 @@
         if (breakout.lives <= 0) {
           breakout.over = true;
           breakoutStatus.textContent = 'Game over · Score ' + breakout.score;
+          recordScore('breakout', breakout.score);
         } else {
           breakoutResetBall();
         }
@@ -311,6 +455,7 @@
         breakout.won = true;
         breakoutStatus.textContent = 'You win! Score ' + breakout.score;
         beep(880, 0.25, 'sine');
+        recordScore('breakout', breakout.score);
       }
     }
     breakoutDraw();
@@ -380,8 +525,6 @@
   });
 
   document.getElementById('breakout-restart').addEventListener('click', breakoutInit);
-  breakoutInit();
-  breakoutLoop();
 
   // ---------- 2048 ----------
   var grid2048 = document.getElementById('grid-2048');
@@ -486,6 +629,7 @@
       over2048 = true;
       beep(180, 0.3, 'sawtooth');
       status2048.textContent = 'Game over · Score ' + score2048;
+      recordScore('2048', score2048);
     }
   }
 
@@ -515,7 +659,6 @@
   });
 
   document.getElementById('restart-2048').addEventListener('click', grid2048Init);
-  grid2048Init();
 
   // ---------- Flappy Bird ----------
   var flappyCanvas = document.getElementById('flappy-canvas');
@@ -575,6 +718,7 @@
           flappy.state = 'over';
           beep(180, 0.25, 'sawtooth');
           flappyStatus.textContent = 'Game over · Score ' + flappy.score;
+          recordScore('flappy', flappy.score);
         }
       }
       flappyClouds.forEach(function (cloud) {
@@ -621,12 +765,10 @@
       flappyCtx.beginPath();
       flappyCtx.arc(0, 0, 13, 0, Math.PI * 2);
       flappyCtx.fill();
-      // wing
       flappyCtx.fillStyle = '#f59e0b';
       flappyCtx.beginPath();
       flappyCtx.ellipse(-3, 2 + flappy.wing * 4, 8, 5 + flappy.wing * 3, -0.4, 0, Math.PI * 2);
       flappyCtx.fill();
-      // eye + beak
       flappyCtx.fillStyle = '#0b0f22';
       flappyCtx.beginPath(); flappyCtx.arc(6, -4, 3, 0, Math.PI * 2); flappyCtx.fill();
       flappyCtx.fillStyle = '#f472b6';
@@ -646,8 +788,6 @@
     if (event.key === ' ' || event.code === 'Space') { flappyFlap(); event.preventDefault(); }
   });
   document.getElementById('flappy-restart').addEventListener('click', flappyInit);
-  flappyInit();
-  flappyLoop();
 
   // ---------- Tetris ----------
   var TET_COLS = 10, TET_ROWS = 20, TET_CELL = 16;
@@ -690,6 +830,7 @@
       tetris.over = true;
       tetrisStatus.textContent = 'Game over · Score ' + tetris.score;
       beep(160, 0.3, 'sawtooth');
+      recordScore('tetris', tetris.score);
     }
   }
 
@@ -780,7 +921,6 @@
     tetrisCtx.fillStyle = '#0b0f22';
     tetrisCtx.fillRect(0, 0, tetrisCanvas.width, tetrisCanvas.height);
     if (!tetris) return;
-    // board frame
     tetrisCtx.strokeStyle = '#ffffff14';
     tetrisCtx.strokeRect(TET_OFFSET_X - 1, -1, TET_COLS * TET_CELL + 2, TET_ROWS * TET_CELL + 2);
     tetris.board.forEach(function (row, r) {
@@ -793,7 +933,6 @@
       });
     });
     if (tetris.piece && !tetris.over) {
-      // ghost
       var ghostY = tetrisGhostY();
       tetrisCtx.globalAlpha = 0.22;
       tetrisCtx.fillStyle = tetris.piece.color;
@@ -805,7 +944,6 @@
         tetrisCtx.fill();
       });
       tetrisCtx.globalAlpha = 1;
-      // active piece
       tetrisCtx.fillStyle = tetris.piece.color;
       tetris.piece.cells.forEach(function (cell) {
         var gx = tetris.piece.x + cell[0], gy = tetris.piece.y + cell[1];
@@ -815,7 +953,6 @@
         tetrisCtx.fill();
       });
     }
-    // next preview
     tetrisCtx.fillStyle = '#a8aecb';
     tetrisCtx.font = '700 11px Inter, sans-serif';
     tetrisCtx.fillText('NEXT', 210, 24);
@@ -853,7 +990,23 @@
   });
 
   document.getElementById('tetris-restart').addEventListener('click', tetrisInit);
-  tetrisInit();
-  tetrisLoop(0);
+
+  // ---------- bootstrap ----------
+  renderProfileBar();
+  renderLeaderboard();
+  if (isMember()) {
+    memoryInit();
+    snakeInit();
+    (function snakeLoop() { snakeDraw(); requestAnimationFrame(snakeLoop); })();
+    breakoutInit();
+    breakoutLoop();
+    grid2048Init();
+    flappyInit();
+    flappyLoop();
+    tetrisInit();
+    tetrisLoop(0);
+  } else {
+    applyLocks();
+  }
 })();
 
