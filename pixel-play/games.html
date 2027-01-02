@@ -1,19 +1,104 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arcade Games · PixelPlay</title><link rel="stylesheet" href="styles.css"><style>
-.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
-.game-card{background:#171c33;border:1px solid #ffffff12;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.game-card h3{margin:0}
-.game-card .hint{color:var(--muted);font-size:13px;margin:0}
-.game-card canvas{width:100%;border-radius:14px;background:#0d1126;display:block}
-.game-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.game-score{font-weight:900;color:var(--cyan)}
-.game-bar .button{padding:8px 12px;border-radius:10px;font-size:13px}
-.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.memory-card{aspect-ratio:1/1;border-radius:12px;background:linear-gradient(135deg,var(--purple),#6366f1);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;user-select:none;border:1px solid #ffffff12;color:transparent}
-.memory-card.up{background:#20263e;color:inherit}
-.touch-controls{display:flex;gap:8px}
-.touch-controls .button{flex:1;padding:8px 0;border-radius:10px;font-size:14px}
-.grid-2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tile-2048{aspect-ratio:1/1;border-radius:12px;background:#20263e;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:var(--text)}
-@media(max-width:650px){.game-grid{grid-template-columns:1fr}}
-</style></head><body data-page="games"><header><a class="brand" href="index.html">Pixel<span>Play</span></a><nav><a href="wallpapers.html">Wallpapers</a><a href="stickers.html">Stickers</a><a href="games.html">Games</a><a href="purchase.html">Membership</a></nav></header><main><div class="section-head"><div><div class="eyebrow">PixelPlay Arcade</div><h2>Six games, zero downloads</h2></div><a href="index.html">← Home</a></div><p class="note">All arcade games are free to play. No membership needed. Your $20 annual plan stays focused on wallpapers and stickers.</p><div class="game-grid"><div class="game-card"><span class="badge">Casual</span><h3>Memory Match</h3><p class="hint">Flip cards and find all 8 pairs. Fewest moves wins.</p><div id="memory-board" class="memory-grid"></div><div class="game-bar"><span id="memory-status" class="game-score">0 moves</span><button id="memory-restart" class="button secondary" type="button">Restart</button></div></div><div class="game-card"><span class="badge">Arcade</span><h3>Snake</h3><p class="hint">Arrow keys or WASD. On mobile use the buttons below.</p><canvas id="snake-canvas" width="320" height="320"></canvas><div class="touch-controls"><button class="button secondary" type="button" data-dir="up">↑</button><button class="button secondary" type="button" data-dir="left">←</button><button class="button secondary" type="button" data-dir="down">↓</button><button class="button secondary" type="button" data-dir="right">→</button></div><div class="game-bar"><span id="snake-status" class="game-score">Score 0</span><button id="snake-restart" class="button secondary" type="button">Restart</button></div></div><div class="game-card"><span class="badge">Arcade</span><h3>Breakout</h3><p class="hint">Move the paddle with the mouse, touch, or arrow keys. 3 lives.</p><canvas id="breakout-canvas" width="320" height="320"></canvas><div class="game-bar"><span id="breakout-status" class="game-score">Lives 3 · Score 0</span><button id="breakout-restart" class="button secondary" type="button">Restart</button></div></div><div class="game-card"><span class="badge">Puzzle</span><h3>2048</h3><p class="hint">Merge matching tiles to reach 2048. Arrow keys, WASD, or the buttons.</p><div id="grid-2048" class="grid-2048"></div><div class="touch-controls"><button class="button secondary" type="button" data-2048="up">↑</button><button class="button secondary" type="button" data-2048="left">←</button><button class="button secondary" type="button" data-2048="down">↓</button><button class="button secondary" type="button" data-2048="right">→</button></div><div class="game-bar"><span id="status-2048" class="game-score">Score 0</span><button id="restart-2048" class="button secondary" type="button">Restart</button></div></div><div class="game-card"><span class="badge">Arcade</span><h3>Flappy Bird</h3><p class="hint">Tap, click, or press space to flap. Slip through the pipes.</p><canvas id="flappy-canvas" width="320" height="320"></canvas><div class="game-bar"><span id="flappy-status" class="game-score">Tap to start</span><button id="flappy-restart" class="button secondary" type="button">Restart</button></div></div><div class="game-card"><span class="badge">Puzzle</span><h3>Tetris</h3><p class="hint">Arrow keys to move and rotate, or use the buttons on mobile. Clear lines to score.</p><canvas id="tetris-canvas" width="320" height="320"></canvas><div class="touch-controls"><button class="button secondary" type="button" data-tetris="left">←</button><button class="button secondary" type="button" data-tetris="rotate">⟳</button><button class="button secondary" type="button" data-tetris="down">↓</button><button class="button secondary" type="button" data-tetris="right">→</button></div><div class="game-bar"><span id="tetris-status" class="game-score">Score 0</span><button id="tetris-restart" class="button secondary" type="button">Restart</button></div></div></div></main><div class="footer">PixelPlay · Original wallpapers and chat stickers · Secure payment by Payoneer</div><script src="games.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arcade Games · PixelPlay</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .arcade-hero{padding:56px 0 36px;text-align:center;position:relative}
+  .arcade-hero .eyebrow{justify-content:center}
+  .arcade-hero h1{font-size:clamp(40px,6vw,72px);line-height:1.02;letter-spacing:-3px;margin:14px 0 10px}
+  .arcade-hero h1 .glow{background:linear-gradient(90deg,#8b5cf6,#22d3ee,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .arcade-hero p{color:var(--muted);font-size:18px;max-width:620px;margin:0 auto}
+  .arcade-stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .arcade-stats .pill{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#171c33;border:1px solid #ffffff14;font-weight:800;font-size:14px}
+  .arcade-stats .pill span{color:var(--cyan)}
+  .arcade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;margin-top:34px}
+  .arcade-card{position:relative;background:linear-gradient(160deg,#1a2040 0%,#141830 100%);border:1px solid #ffffff14;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+  .arcade-card::before{content:"";position:absolute;inset:0;background:radial-gradient(600px circle at var(--mx,50%) var(--my,0%),#8b5cf622,transparent 40%);pointer-events:none;opacity:0;transition:opacity .3s ease}
+  .arcade-card:hover{transform:translateY(-4px);border-color:#8b5cf655;box-shadow:0 18px 40px -18px #8b5cf666}
+  .arcade-card:hover::before{opacity:1}
+  .arcade-card .top{display:flex;align-items:center;gap:14px}
+  .arcade-card .icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,#8b5cf6,#22d3ee);box-shadow:0 8px 20px -8px #8b5cf6}
+  .arcade-card .titles{display:flex;flex-direction:column;gap:2px}
+  .arcade-card h3{margin:0;font-size:20px;letter-spacing:-.5px}
+  .arcade-card .tag{color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+  .arcade-card .desc{color:var(--muted);font-size:13.5px;margin:0;line-height:1.5}
+  .arcade-card canvas{width:100%;border-radius:16px;background:#0b0f22;display:block;border:1px solid #ffffff10}
+  .arcade-card .board{border-radius:16px}
+  .arcade-card .bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .arcade-card .score{font-weight:900;color:var(--cyan);font-size:14px;background:#22d3ee14;padding:6px 12px;border-radius:999px}
+  .arcade-card .bar .button{padding:8px 14px;border-radius:12px;font-size:13px}
+  .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .memory-card{aspect-ratio:1/1;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;user-select:none;border:1px solid #ffffff14;color:transparent;transition:transform .2s ease,background .3s ease}
+  .memory-card.up{background:#20263e;color:inherit;transform:scale(1.03)}
+  .memory-card.matched{background:linear-gradient(135deg,#22d3ee,#8b5cf6)}
+  .grid-2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .tile-2048{aspect-ratio:1/1;border-radius:14px;background:#1c2240;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:var(--text);transition:transform .12s ease}
+  .tile-2048.pop{transform:scale(1.12)}
+  .touch-controls{display:flex;gap:8px}
+  .touch-controls .button{flex:1;padding:9px 0;border-radius:12px;font-size:15px}
+  @media(max-width:650px){.arcade-grid{grid-template-columns:1fr}.arcade-hero{padding:38px 0 24px}}
+</style>
+</head>
+<body data-page="games">
+<header><a class="brand" href="index.html">Pixel<span>Play</span></a><nav><a href="wallpapers.html">Wallpapers</a><a href="stickers.html">Stickers</a><a href="games.html">Games</a><a href="purchase.html">Membership</a></nav></header>
+<main>
+  <section class="arcade-hero">
+    <div class="eyebrow">PixelPlay Arcade</div>
+    <h1>Six tiny games,<br><span class="glow">endlessly replayable.</span></h1>
+    <p>Hand-crafted arcade favorites that run right in your browser. No installs, no sign-up, no membership needed.</p>
+    <div class="arcade-stats">
+      <div class="pill"><span>6</span> games</div>
+      <div class="pill"><span>Free</span> to play</div>
+      <div class="pill"><span>0</span> downloads</div>
+    </div>
+  </section>
+  <div class="arcade-grid">
+    <div class="arcade-card" data-game="memory">
+      <div class="top"><div class="icon">🧠</div><div class="titles"><span class="tag">Casual</span><h3>Memory Match</h3></div></div>
+      <p class="desc">Flip the cards and clear all 8 pairs. Chase your fewest-move record.</p>
+      <div id="memory-board" class="memory-grid board"></div>
+      <div class="bar"><span id="memory-status" class="score">0 moves</span><button id="memory-restart" class="button secondary" type="button">Restart</button></div>
+    </div>
+    <div class="arcade-card" data-game="snake">
+      <div class="top"><div class="icon">🐍</div><div class="titles"><span class="tag">Arcade</span><h3>Snake</h3></div></div>
+      <p class="desc">Grow the serpent, dodge the walls. Arrow keys, WASD, or the buttons.</p>
+      <canvas id="snake-canvas" width="320" height="320"></canvas>
+      <div class="touch-controls"><button class="button secondary" type="button" data-dir="up">↑</button><button class="button secondary" type="button" data-dir="left">←</button><button class="button secondary" type="button" data-dir="down">↓</button><button class="button secondary" type="button" data-dir="right">→</button></div>
+      <div class="bar"><span id="snake-status" class="score">Score 0</span><button id="snake-restart" class="button secondary" type="button">Restart</button></div>
+    </div>
+    <div class="arcade-card" data-game="breakout">
+      <div class="top"><div class="icon">🧱</div><div class="titles"><span class="tag">Arcade</span><h3>Breakout</h3></div></div>
+      <p class="desc">Smash every brick before you run out of lives. Mouse, touch, or arrows.</p>
+      <canvas id="breakout-canvas" width="320" height="320"></canvas>
+      <div class="bar"><span id="breakout-status" class="score">Lives 3 · Score 0</span><button id="breakout-restart" class="button secondary" type="button">Restart</button></div>
+    </div>
+    <div class="arcade-card" data-game="2048">
+      <div class="top"><div class="icon">🔢</div><div class="titles"><span class="tag">Puzzle</span><h3>2048</h3></div></div>
+      <p class="desc">Slide and merge matching tiles until 2048 appears. One more move, always.</p>
+      <div id="grid-2048" class="grid-2048 board"></div>
+      <div class="touch-controls"><button class="button secondary" type="button" data-2048="up">↑</button><button class="button secondary" type="button" data-2048="left">←</button><button class="button secondary" type="button" data-2048="down">↓</button><button class="button secondary" type="button" data-2048="right">→</button></div>
+      <div class="bar"><span id="status-2048" class="score">Score 0</span><button id="restart-2048" class="button secondary" type="button">Restart</button></div>
+    </div>
+    <div class="arcade-card" data-game="flappy">
+      <div class="top"><div class="icon">🐤</div><div class="titles"><span class="tag">Arcade</span><h3>Flappy Bird</h3></div></div>
+      <p class="desc">One button, infinite nerve. Tap to flap and thread the pipes.</p>
+      <canvas id="flappy-canvas" width="320" height="320"></canvas>
+      <div class="bar"><span id="flappy-status" class="score">Tap to start</span><button id="flappy-restart" class="button secondary" type="button">Restart</button></div>
+    </div>
+    <div class="arcade-card" data-game="tetris">
+      <div class="top"><div class="icon">🟦</div><div class="titles"><span class="tag">Puzzle</span><h3>Tetris</h3></div></div>
+      <p class="desc">Stack the seven classics, clear lines, and ride the speed curve.</p>
+      <canvas id="tetris-canvas" width="320" height="320"></canvas>
+      <div class="touch-controls"><button class="button secondary" type="button" data-tetris="left">←</button><button class="button secondary" type="button" data-tetris="rotate">⟳</button><button class="button secondary" type="button" data-tetris="down">↓</button><button class="button secondary" type="button" data-tetris="right">→</button></div>
+      <div class="bar"><span id="tetris-status" class="score">Score 0</span><button id="tetris-restart" class="button secondary" type="button">Restart</button></div>
+    </div>
+  </div>
+</main>
+<div class="footer">PixelPlay · Original wallpapers and chat stickers · Secure payment by Payoneer</div>
+<script src="games.js"></script>
+</body>
+</html>
 
