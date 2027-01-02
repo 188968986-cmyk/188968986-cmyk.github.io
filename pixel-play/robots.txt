@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://188968986-cmyk.github.io/pixel-play/sitemap.xml
