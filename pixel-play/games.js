@@ -50,6 +50,10 @@
   // ---------- profile & membership ----------
   var PROFILE_KEY = 'pixelProfile';
   var LEADERBOARD_KEY = 'pixelLeaderboard';
+var GLOBAL_LB_ENDPOINT = 'https://webhook.site/ec577e48-a764-4cec-96db-707fa304464f';
+  var GLOBAL_LB_READ_URL = 'https://webhook.site/token/ec577e48-a764-4cec-96db-707fa304464f/requests?per_page=100&sorting=latest';
+  var GLOBAL_LB_CACHE_KEY = 'pixelGlobalLbCache';
+  var lbScope = 'local';
   var AVATAR_PRESETS = ['🦊', '🐼', '🦁', '🐸', '🦉', '🐙', '🦄', '🐳'];
   var GAMES_META = {
     memory: { label: 'Memory Match', lowerIsBetter: true, unit: 'moves' },
@@ -88,7 +92,74 @@
     list.sort(function (a, b) { return meta.lowerIsBetter ? a.score - b.score : b.score - a.score; });
     lb[game] = list.slice(0, 10);
     localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(lb));
+    pushGlobalScore(game, score, p);
     renderLeaderboard();
+  }
+
+function getGlobalCache() {
+    try { return JSON.parse(localStorage.getItem(GLOBAL_LB_CACHE_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function pushGlobalScore(game, score, p) {
+    try {
+      var avatar = (p.avatar && p.avatar.length <= 100) ? p.avatar : '';
+      var body = JSON.stringify({ type: 'score', game: game, name: p.name, avatar: avatar, score: score, date: Date.now() });
+      fetch(GLOBAL_LB_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: body }).catch(function () {});
+    } catch (e) { /* ignore network errors */ }
+  }
+  function fetchGlobalLeaderboard(cb) {
+    var proxy = 'https://api.allorigins.win/get?url=' + encodeURIComponent(GLOBAL_LB_READ_URL);
+    fetch(proxy).then(function (r) { return r.json(); }).then(function (wrapper) {
+      var data = JSON.parse(wrapper.contents);
+      var requests = data.data || [];
+      var out = {};
+      for (var i = 0; i < requests.length; i++) {
+        var content = requests[i].content || '';
+        try {
+          var e = JSON.parse(content);
+          if (e && e.type === 'score' && e.game && e.name && GAMES_META[e.game]) {
+            if (e.name === 'TestBot' || e.name === 'CorsCheck') continue;
+            (out[e.game] = out[e.game] || []).push(e);
+          }
+        } catch (err) { /* skip non-score payloads such as payment webhooks */ }
+      }
+      Object.keys(out).forEach(function (game) {
+        var meta = GAMES_META[game] || {};
+        out[game].sort(function (a, b) { return meta.lowerIsBetter ? a.score - b.score : b.score - a.score; });
+        out[game] = out[game].slice(0, 10);
+      });
+      localStorage.setItem(GLOBAL_LB_CACHE_KEY, JSON.stringify(out));
+      cb(out);
+    }).catch(function () { cb(getGlobalCache()); });
+  }
+  function escapeHtml(s) {
+    var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(s).replace(/[&<>"']/g, function (ch) { return map[ch]; });
+  }
+  function lbRowsHtml(entries, meta) {
+    return entries.map(function (entry, index) {
+      var avatarHtml = entry.avatar && entry.avatar.indexOf('data:') === 0
+        ? '<img src="' + escapeHtml(entry.avatar) + '" alt="avatar">'
+        : escapeHtml(entry.avatar || '\u{1F3AE}');
+      var date = entry.date ? new Date(entry.date).toLocaleDateString() : '';
+      return '<div class="lb-row"><span class="rank">#' + (index + 1) + '</span>' +
+        '<span class="avatar">' + avatarHtml + '</span>' +
+        '<span class="who"><span class="nm">' + escapeHtml(entry.name) + '</span><span class="dt">' + date + '</span></span>' +
+        '<span class="pts">' + entry.score + ' ' + meta.unit + '</span></div>';
+    }).join('');
+  }
+  function renderScopeBar(tabsEl) {
+    var bar = document.getElementById('lb-scope');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'lb-scope';
+      bar.className = 'lb-scope';
+      tabsEl.parentNode.insertBefore(bar, tabsEl);
+    }
+    bar.innerHTML = '<button class="button secondary' + (lbScope === 'local' ? ' active' : '') + '" data-scope="local" type="button">This device</button>' +
+      '<button class="button secondary' + (lbScope === 'global' ? ' active' : '') + '" data-scope="global" type="button">Global</button>';
+    bar.querySelectorAll('[data-scope]').forEach(function (btn) {
+      btn.addEventListener('click', function () { lbScope = btn.dataset.scope; renderLeaderboard(); });
+    });
   }
 
   function renderAvatar(el, profile) {
@@ -125,7 +196,22 @@
     tabs.querySelectorAll('[data-lb]').forEach(function (btn) {
       btn.addEventListener('click', function () { lbCurrent = btn.dataset.lb; renderLeaderboard(); });
     });
-    var meta = GAMES_META[lbCurrent];
+var meta = GAMES_META[lbCurrent];
+    renderScopeBar(tabs);
+    if (lbScope === 'global') {
+      var game = lbCurrent;
+      var cached = getGlobalCache()[game] || [];
+      if (cached.length) { listEl.innerHTML = lbRowsHtml(cached, meta); }
+      else {
+        listEl.innerHTML = '<div class="lb-empty">Loading global scores...</div>';
+        fetchGlobalLeaderboard(function (all) {
+          if (lbScope !== 'global' || lbCurrent !== game) return;
+          var fresh = all[game] || [];
+          listEl.innerHTML = fresh.length ? lbRowsHtml(fresh, meta) : '<div class="lb-empty">No global scores yet for ' + meta.label + '. Play as a member to claim the top spot.</div>';
+        });
+      }
+      return;
+    }
     var entries = (getLeaderboard()[lbCurrent] || []);
     if (!entries.length) {
       listEl.innerHTML = '<div class="lb-empty">No scores yet for ' + meta.label + '. Play as a member to claim the top spot.</div>';
