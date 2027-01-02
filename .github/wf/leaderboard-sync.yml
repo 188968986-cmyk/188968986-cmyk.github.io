@@ -1,0 +1,18 @@
+﻿name: Sync global leaderboard
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aggregate scores into permanent leaderboard files
+        run: python3 .github/scripts/sync-leaderboard.py
+      - name: Commit changes
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git c
